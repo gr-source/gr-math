@@ -70,13 +70,33 @@ std::istream& operator >>(std::istream& is, Vector3& v)
 
 int main()
 {
-    Vector3 a = { 0.0f, 3.0f, 0.0f };
-    Vector3 b = { 2.0f, 1.0f, 8.0f };
+    Matrix4x4 childLocalModel =
+        Math::CreateTRS(
+                { 3.0f, 4.0f, 5.0f },
+                type_traits<Quaternion>::identity,
+                { 7.0f, 8.0f, 9.0f }
+            );
 
-    std::cout << "A: " << a << std::endl;
-    std::cout << "A: " << b << std::endl;
 
-    // std::cout << "Result: " << Math::max(a, b) << std::endl;
+    Matrix4x4 parentWorldModel =
+        Math::CreateTRS(
+                { 4.0f, 2.0f, 9.0f },
+                type_traits<Quaternion>::identity,
+                { 1.0f, 1.0f, 8.0f }
+            );
+
+
+    Matrix4x4 worldChildModel =
+        parentWorldModel * childLocalModel;
+
+    std::cout << "===== Child Local =====" << std::endl;
+    PrintMatrix(childLocalModel);
+
+    std::cout << "===== Parent World Model =====" << std::endl;
+    PrintMatrix(parentWorldModel);
+
+    std::cout << "===== Child Local =====" << std::endl;
+    PrintMatrix(worldChildModel);
 }
 
 
