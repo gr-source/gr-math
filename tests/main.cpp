@@ -3,6 +3,7 @@
 #include <ios>
 #include <iostream>
 #include <chrono>
+#include <ostream>
 
 #include "../include/gr-math/gmath.hpp"
 
@@ -39,28 +40,43 @@ private:
     std::string m_name;
 };
 
-int main()
+template<typename T>
+void PrintMatrix(const mat4<T>& m)
 {
+    for (int row = 0; row < 4; row++)
     {
-        FunctionTimer test("Multi");
-
-        Vector3 value = type_traits<Vector3>::one;
-        for (size_t i=0;i<1000000;i++)
+        for (int col = 0; col < 4; col++)
         {
-            value *= Vector3{float(i), float(i + 11), float(i + 2)};
+            std::cout
+                << m[col][row]
+                << "\t";
         }
 
-        std::cout
-            << "Value: "
-            << std::fixed
-            << std::setprecision(3)
-            << value.x
-            << " "
-            << value.y
-            << " "
-            << value.z
-            << std::endl;
+        std::cout << '\n';
     }
+}
+
+std::ostream& operator <<(std::ostream& os, const Vector3& v)
+{
+    os << v.x << " " << v.y << " " << v.z;
+    return os;
+}
+
+std::istream& operator >>(std::istream& is, Vector3& v)
+{
+    is >> v.x >> v.y >> v.z;
+    return is;
+}
+
+int main()
+{
+    Vector3 a = { 0.0f, 3.0f, 0.0f };
+    Vector3 b = { 2.0f, 1.0f, 8.0f };
+
+    std::cout << "A: " << a << std::endl;
+    std::cout << "A: " << b << std::endl;
+
+    // std::cout << "Result: " << Math::max(a, b) << std::endl;
 }
 
 

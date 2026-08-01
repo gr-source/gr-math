@@ -5,29 +5,25 @@
 template <typename T>
 struct type_traits<vector3<T>>
 {
-    static constexpr vector3<T> zero =
-        { T(0),  T(0),  T(0) };
-
-    static constexpr vector3<T> one =
-        { T(1),  T(1),  T(1) };
-
     static constexpr vector3<T> right =
-        { T(1),  T(0),  T(0) };
-
+        { 1.0f,  0.0f,  0.0f };
     static constexpr vector3<T> left =
-        {- T(1),  T(0),  T(0) };
+        {-1.0f,  0.0f,  0.0f };
 
     static constexpr vector3<T> up =
-        { T(0),  T(1),  T(0) };
-
+        { 0.0f,  1.0f,  0.0f };
     static constexpr vector3<T> down =
-        { T(0), - T(1),  T(0) };
+        { 0.0f, -1.0f,  0.0f };
 
     static constexpr vector3<T> forward =
-        { T(0),  T(0),  T(1) };
+        { 0.0f,  0.0f, -1.0f };
+    static constexpr vector3<T> back =
+        { 0.0f,  0.0f, 1.0f };
 
-    static constexpr vector3<T> backward =
-        { T(0),  T(0), - T(1) };
+    static constexpr vector3<T> zero =
+        { T(0),  T(0),  T(0) };
+    static constexpr vector3<T> one =
+        { T(1),  T(1),  T(1) };
 };
 
 /*

@@ -1,4 +1,5 @@
 #include "gmath.hpp"
+#include <algorithm>
 
 /* ========== cross ========== */
 template <>
@@ -42,16 +43,20 @@ f32 Math::distance(const Vector3& lhs, const Vector3& rhs) {
 }
 
 /* ========== min ========== */
+/*
 Vector3 Math::min(const Vector3& rhs, const Vector3& lhs) noexcept
 {
+    return Math::magnitudeSqrt(rhs);
     return {
         rhs.x < lhs.x ? rhs.x : lhs.x,
         rhs.y < lhs.y ? rhs.y : lhs.y,
         rhs.z < lhs.z ? rhs.z : lhs.z
     };
 }
+*/
 
 /* ========== max ========== */
+/*
 Vector3 Math::max(const Vector3& rhs, const Vector3& lhs) noexcept
 {
     return {
@@ -60,10 +65,12 @@ Vector3 Math::max(const Vector3& rhs, const Vector3& lhs) noexcept
         rhs.z > lhs.z ? rhs.z : lhs.z
     };
 }
+*/
 
 /* ========== abs ========== */
 template <>
-Vector3 Math::abs(const Vector3& rhs) {
+Vector3 Math::abs(const Vector3& rhs)
+{
     return {std::abs(rhs.x), std::abs(rhs.y), std::abs(rhs.z)};
 }
 
@@ -92,35 +99,44 @@ Matrix3x3 Math::translate(const Vector2& vector)
 }
 
 template <>
-Matrix4x4 Math::rotate(const Quaternion& rotate) noexcept
+Matrix4x4 Math::rotate(const Quaternion& q) noexcept
 {
     Matrix4x4 result = type_traits<Matrix4x4>::identity;
 
-    f32 xx = rotate.x * rotate.x;
-    f32 yy = rotate.y * rotate.y;
-    f32 zz = rotate.z * rotate.z;
+    f32 w = q.w;
+    f32 x = q.x;
+    f32 y = q.y;
+    f32 z = q.z;
 
-    f32 xy = rotate.x * rotate.y;
-    f32 xz = rotate.x * rotate.z;
-    f32 xw = rotate.x * rotate.w;
+    f32 xx = x * x;
+    f32 yy = y * y;
+    f32 zz = z * z;
 
-    f32 yw = rotate.y * rotate.w;
-    f32 yz = rotate.y * rotate.z;
+    f32 xy = x * y;
+    f32 xz = x * z;
+    f32 yz = y * z;
 
-    f32 zw = rotate.z * rotate.w;
+    f32 wx = w * x;
+    f32 wy = w * y;
+    f32 wz = w * z;
 
+    // Coluna 0 (eixo X)
     result[0][0] = (1.0f - 2.0f * (yy + zz));
-    result[0][1] = (2.0f * (xy + zw));
-    result[0][2] = (2.0f * (xz - yw));
+    result[0][1] = (2.0f * (xy + wz));
+    result[0][2] = (2.0f * (xz - wy));
     result[0][3] = 0.0f;
 
-    result[1][0] = (2.0f * (xy - zw));
+
+    // Coluna 1 (eixo Y)
+    result[1][0] = (2.0f * (xy - wz));
     result[1][1] = (1.0f - 2.0f * (xx + zz));
-    result[1][2] = (2.0f * (yz + xw));
+    result[1][2] = (2.0f * (yz + wx));
     result[1][3] = 0.0f;
 
-    result[2][0] = (2.0f * (xz + yw));
-    result[2][1] = (2.0f * (yz - xw));
+
+    // Coluna 2 (eixo Z)
+    result[2][0] = (2.0f * (xz + wy));
+    result[2][1] = (2.0f * (yz - wx));
     result[2][2] = (1.0f - 2.0f * (xx + yy));
     result[2][3] = 0.0f;
 
@@ -163,69 +179,58 @@ Matrix3x3 Math::scale(const Vector2& vector)
     return result;
 }
 
-Matrix4x4 Math::CreateTRS(const Vector3 &position, const Quaternion &rotate, const Vector3 &scale)
+Matrix4x4 Math::CreateTRS(
+    const Vector3& position,
+    const Quaternion& rotation,
+    const Vector3& scale)
 {
     Matrix4x4 result = type_traits<Matrix4x4>::identity;
 
-    f32 xx = rotate.x * rotate.x;
-    f32 yy = rotate.y * rotate.y;
-    f32 zz = rotate.z * rotate.z;
+    // Quaternion precisa estar normalizado
+    f32 w = rotation.w;
+    f32 x = rotation.x;
+    f32 y = rotation.y;
+    f32 z = rotation.z;
 
-    f32 xy = rotate.x * rotate.y;
-    f32 xz = rotate.x * rotate.z;
-    f32 xw = rotate.x * rotate.w;
+    f32 xx = x * x;
+    f32 yy = y * y;
+    f32 zz = z * z;
 
-    f32 yw = rotate.y * rotate.w;
-    f32 yz = rotate.y * rotate.z;
+    f32 xy = x * y;
+    f32 xz = x * z;
+    f32 yz = y * z;
 
-    f32 zw = rotate.z * rotate.w;
+    f32 wx = w * x;
+    f32 wy = w * y;
+    f32 wz = w * z;
 
+
+    // Coluna 0 (eixo X)
     result[0][0] = (1.0f - 2.0f * (yy + zz)) * scale.x;
-    result[0][1] = (2.0f * (xy + zw)) * scale.x;
-    result[0][2] = (2.0f * (xz - yw)) * scale.x;
+    result[0][1] = (2.0f * (xy + wz)) * scale.x;
+    result[0][2] = (2.0f * (xz - wy)) * scale.x;
     result[0][3] = 0.0f;
 
-    result[1][0] = (2.0f * (xy - zw)) * scale.y;
+
+    // Coluna 1 (eixo Y)
+    result[1][0] = (2.0f * (xy - wz)) * scale.y;
     result[1][1] = (1.0f - 2.0f * (xx + zz)) * scale.y;
-    result[1][2] = (2.0f * (yz + xw)) * scale.y;
+    result[1][2] = (2.0f * (yz + wx)) * scale.y;
     result[1][3] = 0.0f;
 
-    result[2][0] = (2.0f * (xz + yw)) * scale.z;
-    result[2][1] = (2.0f * (yz - xw)) * scale.z;
+
+    // Coluna 2 (eixo Z)
+    result[2][0] = (2.0f * (xz + wy)) * scale.z;
+    result[2][1] = (2.0f * (yz - wx)) * scale.z;
     result[2][2] = (1.0f - 2.0f * (xx + yy)) * scale.z;
     result[2][3] = 0.0f;
 
+
+    // Coluna 3 = translação
     result[3][0] = position.x;
     result[3][1] = position.y;
     result[3][2] = position.z;
     result[3][3] = 1.0f;
-
-    return result;
-}
-
-Matrix3x3 Math::CreateTRS(const Vector2 &position, const Quaternion &rotate, const Vector2 &scale)
-{
-    Matrix3x3 result{0};
-
-    f32 xx = rotate.x * rotate.x;
-    f32 yy = rotate.y * rotate.y;
-    f32 zz = rotate.z * rotate.z;
-
-    f32 xy = rotate.x * rotate.y;
-
-    f32 zw = rotate.z * rotate.w;
-
-    result[0][0] = (1.0f - 2.0f * (yy + zz)) * scale.x;
-    result[0][1] = (2.0f * (xy + zw)) * scale.x;
-    result[0][2] = 0.0f;
-
-    result[1][0] = (2.0f * (xy - zw)) * scale.y;
-    result[1][1] = (1.0f - 2.0f * (xx + zz)) * scale.y;
-    result[1][2] = 0.0f;
-
-    result[2][0] = position.x;
-    result[2][1] = position.y;
-    result[2][2] = 1.0f;
 
     return result;
 }
@@ -247,7 +252,8 @@ Matrix4x4 Math::perspective(f32 fovy, f32 aspect, f32 near, f32 far)
     return result;
 }
 
-Matrix4x4 Math::orthographic(f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far) {
+Matrix4x4 Math::orthographic(f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far)
+{
     Matrix4x4 result = type_traits<Matrix4x4>::identity;
 
     result[0][0] =  2.0f / (right - left);
@@ -261,27 +267,35 @@ Matrix4x4 Math::orthographic(f32 left, f32 right, f32 bottom, f32 top, f32 near,
     return result;
 }
 
-Matrix4x4 Math::lookAt(const Vector3& eye, const Vector3& center, const Vector3& upward) {
+// Passei dois dias aqui achando que tava com problema aff, nao tem problema! Te odeio chatgpt, resolvi quando fiz pesquisa
+// Eu nao devria usar isso pra cria o CameraSystem
+Matrix4x4 Math::lookAt(
+        const Vector3& eye,
+        const Vector3& center,
+        const Vector3& upward
+    )
+{
     auto forward = Math::normalize(center - eye);
     auto right = Math::normalize(Math::cross(forward, upward));
-    auto up = Math::cross(right, forward);
+    auto up = Math::normalize(Math::cross(right, forward));
 
     Matrix4x4 result = type_traits<Matrix4x4>::identity;
     result[0][0] = right.x;
-    result[1][0] = right.y;
-    result[2][0] = right.z;
+    result[0][1] = right.y;
+    result[0][2] = right.z;
     
-    result[0][1] = up.x;
+    result[1][0] = up.x;
     result[1][1] = up.y;
-    result[2][1] = up.z;
+    result[1][2] = up.z;
 
-    result[0][2] = -forward.x;
-    result[1][2] = -forward.y;
+    result[2][0] = -forward.x;
+    result[2][1] = -forward.y;
     result[2][2] = -forward.z;
 
     result[3][0] = -Math::dot(right, eye);
     result[3][1] = -Math::dot(up, eye);
     result[3][2] =  Math::dot(forward, eye);
+    result[3][3] =  1.0f;
 
     return result;
 }
@@ -340,7 +354,7 @@ Quaternion Math::lookRotation(const Vector3& forward, const Vector3& up) {
     return Mat4ToQuat(result);
 }
 
-Quaternion Math::fromAxisAngle(const Vector3& axis, f32 angle)
+Quaternion Math::angleAxis(f32 angle, const Vector3& axis)
 {
     f32 halfAngle = angle * 0.5f;
     f32 s = sin(halfAngle);
@@ -353,27 +367,25 @@ Quaternion Math::fromAxisAngle(const Vector3& axis, f32 angle)
     };
 }
 
-Quaternion Math::euler(const Vector3& axis) {
-    Quaternion result;
+Quaternion Math::euler(const Vector3& euler)
+{
+    float cx = cos(euler.x * 0.5f);
+    float sx = sin(euler.x * 0.5f);
 
-    // Roll
-    f32 cr = std::cos(axis.x * 0.5f);
-    f32 sr = std::sin(axis.x * 0.5f);
+    float cy = cos(euler.y * 0.5f);
+    float sy = sin(euler.y * 0.5f);
 
-    // Pitch
-    f32 cp = std::cos(axis.y * 0.5f);
-    f32 sp = std::sin(axis.y * 0.5f);
+    float cz = cos(euler.z * 0.5f);
+    float sz = sin(euler.z * 0.5f);
 
-    // Yaw
-    f32 cy = std::cos(axis.z * 0.5f);
-    f32 sy = std::sin(axis.z * 0.5f);
+    Quaternion q;
 
-    result.w = cr * cp * cy + sr * sp * sy;
-    result.x = sr * cp * cy - cr * sp * sy;
-    result.y = cr * sp * cy + sr * cp * sy;
-    result.z = cr * cp * sy - sr * sp * cy;
+    q.w = cx * cy * cz + sx * sy * sz;
+    q.x = sx * cy * cz - cx * sy * sz;
+    q.y = cx * sy * cz + sx * cy * sz;
+    q.z = cx * cy * sz - sx * sy * cz;
 
-    return result;
+    return normalize(q);
 }
 
 Quaternion Math::slerp(const Quaternion& lhs, const Quaternion& rhs, f32 t) {
@@ -392,26 +404,54 @@ Quaternion Math::slerp(const Quaternion& lhs, const Quaternion& rhs, f32 t) {
 	return result;
 }
 
-Vector3 Math::eulerAngles(const Quaternion &lhs)
+Vector3 Math::eulerAngles(const Quaternion& q)
 {
-    Vector3 angles = type_traits<Vector3>::zero;
+    Quaternion lhs = Math::normalize(q);
 
-    // Roll (x-axis rotation)
-    f32 sinr_cosp = 2.0f * ((lhs.w * lhs.x) + (lhs.y * lhs.z));
-    f32 cosr_cosp = 1.0f - 2.0f * ((lhs.x * lhs.x) + (lhs.y * lhs.y));
-    angles.x = Math::degree(std::atan2(sinr_cosp, cosr_cosp));
+    Vector3 angles;
 
-    // pitch (y-axis rotation)
-    f32 sinp = std::sqrt(1.0f + 2.0f * ((lhs.w * lhs.y) - (lhs.x * lhs.z)));
-    f32 cosp = std::sqrt(1.0f - 2.0f * ((lhs.w * lhs.y) - (lhs.x * lhs.z)));
-    angles.y = Math::degree(-M_PI / 2.0f + 2.0f * std::atan2(sinp, cosp));
+    // X - Pitch
+    float sinX = 2.0f * (lhs.w * lhs.x + lhs.y * lhs.z);
+    float cosX = 1.0f - 2.0f * (lhs.x * lhs.x + lhs.y * lhs.y);
 
-    // yaw (z-axis rotation)
-    f32 siny_cosp = 2.0f * ((lhs.w * lhs.z) + (lhs.x * lhs.y));
-    f32 cosy_cosp = 1.0f - 2.0f * ((lhs.y * lhs.y) + (lhs.z * lhs.z));
-    angles.z = Math::degree(std::atan2(siny_cosp, cosy_cosp));
+    angles.x = Math::degree(std::atan2(sinX, cosX));
+
+
+    // Y - Yaw
+    float sinY = 2.0f * (lhs.w * lhs.y - lhs.z * lhs.x);
+
+    sinY = std::clamp(sinY, -1.0f, 1.0f);
+
+    angles.y = Math::degree(std::asin(sinY));
+
+
+    // Z - Roll
+    float sinZ = 2.0f * (lhs.w * lhs.z + lhs.x * lhs.y);
+    float cosZ = 1.0f - 2.0f * (lhs.y * lhs.y + lhs.z * lhs.z);
+
+    angles.z = Math::degree(std::atan2(sinZ, cosZ));
+
 
     return angles;
+}
+
+
+template <>
+Quaternion Math::inverse(const Quaternion& q)
+{
+    float lengthSq = Math::magnitudeSqrt(q);
+
+    if (lengthSq == 0.0f)
+        return type_traits<Quaternion>::identity;
+
+    float invLengthSq = 1.0f / lengthSq;
+
+    return {
+         q.w * invLengthSq
+        -q.x * invLengthSq,
+        -q.y * invLengthSq,
+        -q.z * invLengthSq
+    };
 }
 
 

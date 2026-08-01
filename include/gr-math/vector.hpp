@@ -105,7 +105,7 @@ struct ALIGN16 quaternion
 };
 
 template <typename T>
-struct ALIGN16 mat3
+struct mat3
 {
     vector3<T> columns[3];
 
@@ -121,7 +121,7 @@ struct ALIGN16 mat3
 };
 
 template <typename T>
-struct ALIGN16 mat4
+struct mat4
 {
     vector4<T> columns[4];
 

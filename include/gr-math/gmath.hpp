@@ -51,9 +51,11 @@ namespace Math
     template <typename T>
     f32 distance(const T &lhs, const T &rhs);
 
-    Vector3 min(const Vector3& rhs, const Vector3& lhs) noexcept;
+    template <typename T>
+    const T& min(const T& lhs, const T& rhs) noexcept;
 
-    Vector3 max(const Vector3& rhs, const Vector3& lhs) noexcept;
+    template <typename T>
+    const T& max(const T& lhs, const T& rhs) noexcept;
 
     template <typename T>
     T mix(const T& rhs, const T& lhs, f32 f) noexcept;
@@ -96,13 +98,16 @@ namespace Math
 
     Quaternion lookRotation(const Vector3& forward, const Vector3& up);
 
-    Quaternion fromAxisAngle(const Vector3& axis, f32 angle);
+    Quaternion angleAxis(f32 angle, const Vector3& axis);
 
     Quaternion euler(const Vector3& axis);
 
     Quaternion slerp(const Quaternion& lhs, const Quaternion& rhs, f32 t);
 
     Vector3 eulerAngles(const Quaternion &lhs);
+
+    template <typename T>
+    T inverse(const T& v);
 
     template <typename T>
     inline constexpr void mat4_decompose(const mat4<T>& _this, vector3<T>& scale, quaternion<T>& rotation, vector3<T>& position) noexcept
@@ -187,6 +192,18 @@ inline V Math::normalize(const V& v) noexcept
         return v * invMag;
     }
     return type_traits<V>::zero;
+}
+
+template <typename T>
+inline const T& Math::min(const T& lhs, const T& rhs) noexcept
+{
+    return (rhs < lhs) ? rhs : lhs;
+}
+
+template <typename T>
+inline const T& Math::max(const T& lhs, const T& rhs) noexcept
+{
+    return (lhs < rhs) ? rhs : lhs;
 }
 
 template <typename T>

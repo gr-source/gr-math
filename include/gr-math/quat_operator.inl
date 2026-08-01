@@ -1,12 +1,6 @@
 #include "vector.hpp"
 
 template <typename T>
-inline constexpr quaternion<T> operator +(const quaternion<T> &lhs,const quaternion<T> &rhs) noexcept
-{
-    return {lhs.w + rhs.w, lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z};
-}
-
-template <typename T>
 inline constexpr quaternion<T> &operator *=(quaternion<T> &lhs, const quaternion<T> &rhs) noexcept
 {
     lhs = lhs * rhs;
@@ -66,15 +60,40 @@ inline constexpr vector3<T> operator *(const quaternion<T> &lhs, const vector3<T
 }
 
 template <typename T>
-inline constexpr quaternion<T> operator /(const quaternion<T> &lhs, T rhs) noexcept
+inline constexpr quaternion<T> operator /(
+        const quaternion<T> &lhs,
+        T rhs) noexcept
 {
-    return quaternion<T>{lhs.w / rhs, lhs.x / rhs, lhs.y / rhs, lhs.z / rhs};
+    return {
+        lhs.w / rhs,
+        lhs.x / rhs,
+        lhs.y / rhs,
+        lhs.z / rhs
+    };
 }
 
+template <typename T>
+inline constexpr quaternion<T> operator +(
+        const quaternion<T> &lhs,
+        const quaternion<T> &rhs
+        ) noexcept
+{
+    return {
+        lhs.w + rhs.w,
+        lhs.x + rhs.x,
+        lhs.y + rhs.y,
+        lhs.z + rhs.z
+    };
+}
 
 template <typename T>
 inline constexpr quaternion<T> operator -(const quaternion<T> &q)
 {
-    return {-q.w, -q.x, -q.y, -q.z};
+    return {
+        -q.w,
+        -q.x,
+        -q.y,
+        -q.z
+    };
 }
 
