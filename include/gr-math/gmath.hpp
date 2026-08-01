@@ -1,9 +1,6 @@
 #pragma once
 
 #include <cmath>
-#include <istream>
-#include <ostream>
-#include <iostream>
 
 #include "types.hpp"
 
@@ -19,6 +16,8 @@
 
 #include "color.h"
 #include "rect.h"
+
+#include <stdlib.h>
 
 namespace Math
 {
@@ -94,7 +93,7 @@ namespace Math
     Matrix4x4 lookAt(const Vector3& eye, const Vector3& center, const Vector3& upward);
 
     /*********** Quaternion ***********/
-    Quaternion Mat4ToQuat(const Matrix4x4& lhs);
+    Quaternion Mat4ToQuat(const Matrix4x4& mat);
 
     Quaternion lookRotation(const Vector3& forward, const Vector3& up);
 
@@ -110,45 +109,11 @@ namespace Math
     T inverse(const T& v);
 
     template <typename T>
-    inline constexpr void mat4_decompose(const mat4<T>& _this, vector3<T>& scale, quaternion<T>& rotation, vector3<T>& position) noexcept
-    {
-        auto col0 = _this[0];
-        auto col1 = _this[1];
-        auto col2 = _this[2];
-        auto col3 = _this[3];
-
-        auto p = _this[3];
-
-        position =
-            { p.x, p.y, p.z };
-
-        scale =
-        {
-            magnitude(col0),
-            magnitude(col1),
-            magnitude(col2)
-        };
-
-        col0 /= scale.x;
-        col1 /= scale.y;
-        col2 /= scale.z;
-
-
-        Matrix4x4 m =
-        {
-            {
-                {col0.x,   col1.x,   col2.x,   0.0f},
-                {col0.y,   col1.y,   col2.y,   0.0f},
-                {col0.z,   col1.z,   col2.z,   0.0f},
-                {0.0f,     0.0f,     0.0f,     0.0f},
-            }
-        };
-        /*m[0] = (*this)[0] / scale.x;*/
-        /*m[1] = (*this)[0] / scale.y;*/
-        /*m[2] = (*this)[0] / scale.z;*/
-
-        rotation = Math::normalize<Quaternion>(Math::Mat4ToQuat(m));
-    }
+    inline constexpr void decompose(
+        const mat4<T>& mat,
+        vector3<T>& position,
+        quaternion<T>& rotation,
+        vector3<T>& scale) noexcept;
 };
 
 template <typename T>
@@ -219,7 +184,131 @@ inline T Math::lerp(const T& rhs, const T& lhs, f32 t) noexcept
 }
 
 
+template <typename T>
+inline constexpr void decompose(
+        const mat4<T>& mat,
+        vector3<T>& position,
+        quaternion<T>& rotation,
+        vector3<T>& scale) noexcept
+{
+    auto col0 = mat[0];
+    auto col1 = mat[1];
+    auto col2 = mat[2];
+    auto col3 = mat[3];
+
+    position =
+        { mat[3][0], mat[3][1], mat[3][2] };
+
+    scale =
+    {
+        magnitude(col0),
+        magnitude(col1),
+        magnitude(col2)
+    };
+
+    col0 /= scale.x;
+    col1 /= scale.y;
+    col2 /= scale.z;
 
 
+    Matrix4x4 m =
+    {
+        {
+            {col0.x,   col0.y,   col0.z,   0.0f},
+            {col1.x,   col1.y,   col1.z,   0.0f},
+            {col2.x,   col2.y,   col2.z,   0.0f},
+            {0.0f,     0.0f,     0.0f,     0.0f},
+        }
+    };
+
+    rotation = Math::normalize<Quaternion>(Math::Mat4ToQuat(m));
+}
+
+
+template <typename T>
+inline constexpr void Math::decompose(
+    const mat4<T>& mat,
+    vector3<T>& position,
+    quaternion<T>& rotation,
+    vector3<T>& scale) noexcept
+{
+    // Translation
+    position.x = mat[3][0];
+    position.y = mat[3][1];
+    position.z = mat[3][2];
+
+    // Extract basis vectors
+    Vector4 xAxis = mat[0];
+    Vector4 yAxis = mat[1];
+    Vector4 zAxis = mat[2];
+
+    // Scale
+    scale.x = Math::magnitude(xAxis);
+    scale.y = Math::magnitude(yAxis);
+    scale.z = Math::magnitude(zAxis);
+
+    // Avoid division by zero
+    if (scale.x != T(0))
+        xAxis /= scale.x;
+    if (scale.y != T(0))
+        yAxis /= scale.y;
+    if (scale.z != T(0))
+        zAxis /= scale.z;
+
+    // Math::Mat4ToQuat
+    const T m00 = xAxis.x;
+    const T m01 = xAxis.y;
+    const T m02 = xAxis.z;
+
+    const T m10 = yAxis.x;
+    const T m11 = yAxis.y;
+    const T m12 = yAxis.z;
+
+    const T m20 = zAxis.x;
+    const T m21 = zAxis.y;
+    const T m22 = zAxis.z;
+
+    const T trace = m00 + m11 + m22;
+
+    // W
+    if (trace > T(0))
+    {
+        T s = sqrt(trace + T(1)) * T(2);
+
+        rotation.w = T(0.25) * s;
+        rotation.x = (m12 - m21) / s;
+        rotation.y = (m20 - m02) / s;
+        rotation.z = (m01 - m10) / s;
+    }
+    else if (m00 > m11 && m00 > m22) // X
+    {
+        T s = sqrt(T(1) + m00 - m11 - m22) * T(2);
+
+        rotation.w = (m12 - m21) / s;
+        rotation.x = T(0.25) * s;
+        rotation.y = (m01 + m10) / s;
+        rotation.z = (m02 + m20) / s;
+    }
+    else if (m11 > m22) // Y
+    {
+        T s = sqrt(T(1) + m11 - m00 - m22) * T(2);
+
+        rotation.w = (m20 - m02) / s;
+        rotation.x = (m01 + m10) / s;
+        rotation.y = T(0.25) * s;
+        rotation.z = (m12 + m21) / s;
+    }
+    else // Z
+    {
+        T s = sqrt(T(1) + m22 - m00 - m11) * T(2);
+
+        rotation.w = (m01 - m10) / s;
+        rotation.x = (m02 + m20) / s;
+        rotation.y = (m12 + m21) / s;
+        rotation.z = T(0.25) * s;
+    }
+
+    rotation = Math::normalize(rotation);
+}
 
 

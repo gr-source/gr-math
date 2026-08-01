@@ -186,7 +186,6 @@ Matrix4x4 Math::CreateTRS(
 {
     Matrix4x4 result = type_traits<Matrix4x4>::identity;
 
-    // Quaternion precisa estar normalizado
     f32 w = rotation.w;
     f32 x = rotation.x;
     f32 y = rotation.y;
@@ -301,40 +300,47 @@ Matrix4x4 Math::lookAt(
 }
 
 /*********** Quaternion ***********/
-Quaternion Math::Mat4ToQuat(const Matrix4x4 &lhs) {
-    f32 trace = lhs[0][0] + lhs[1][1] + lhs[2][2];
+Quaternion Math::Mat4ToQuat(
+        const Matrix4x4 &mat)
+{
+    f32 trace = mat[0][0] + mat[1][1] + mat[2][2];
 
     Quaternion q = type_traits<Quaternion>::identity;
 
-    if (trace > 0) {
-        f32 s = std::sqrt(trace + 1.0f) * 2.0f;
+    if (trace > 0)
+    {
+        f32 s = sqrtf(trace + 1.0f) * 2.0f;
         q.w = 0.25f * s;
-        q.x = (lhs[2][1] - lhs[1][2]) / s;
-        q.y = (lhs[0][2] - lhs[2][0]) / s;
-        q.z = (lhs[1][0] - lhs[0][1]) / s;
-    } else if ((lhs[0][0] > lhs[1][1]) && (lhs[0][0] > lhs[2][2])) {
-        f32 s = std::sqrt(1.0f + lhs[0][0] - lhs[1][1] - lhs[2][2]) * 2.0f;
-        q.w = (lhs[2][1] - lhs[1][2]) / s;
+        q.x = (mat[1][2] - mat[2][1]) / s;
+        q.y = (mat[2][0] - mat[0][2]) / s;
+        q.z = (mat[0][1] - mat[1][0]) / s;
+    } else if ((mat[0][0] > mat[1][1]) && (mat[0][0] > mat[2][2]))
+    {
+        f32 s = sqrtf(1.0f + mat[0][0] - mat[1][1] - mat[2][2]) * 2.0f;
+        q.w = (mat[1][2] - mat[2][1]) / s;
         q.x = 0.25f * s;
-        q.y = (lhs[0][1] + lhs[1][0]) / s;
-        q.z = (lhs[0][2] + lhs[2][0]) / s;
-    } else if (lhs[1][1] > lhs[2][2]) {
-        f32 s = std::sqrt(1.0f + lhs[1][1] - lhs[0][0] - lhs[2][2]) * 2.0f;
-        q.w = (lhs[0][2] - lhs[2][0]) / s;
-        q.x = (lhs[0][1] + lhs[1][0]) / s;
+        q.y = (mat[0][1] + mat[1][0]) / s;
+        q.z = (mat[0][2] + mat[2][0]) / s;
+    } else if (mat[1][1] > mat[2][2])
+    {
+        f32 s = sqrtf(1.0f + mat[1][1] - mat[0][0] - mat[2][2]) * 2.0f;
+        q.w = (mat[2][0] - mat[0][2]) / s;
+        q.x = (mat[0][1] + mat[1][0]) / s;
         q.y = 0.25f * s;
-        q.z = (lhs[1][2] + lhs[2][1]) / s;
-    } else {
-        f32 s = std::sqrt(1.0f + lhs[2][2] - lhs[0][0] - lhs[1][1]) * 2.0f;
-        q.w = (lhs[1][0] - lhs[0][1]) / s;
-        q.x = (lhs[0][2] + lhs[2][0]) / s;
-        q.y = (lhs[1][2] + lhs[2][1]) / s;
+        q.z = (mat[1][2] + mat[2][1]) / s;
+    } else
+    {
+        f32 s = sqrtf(1.0f + mat[2][2] - mat[0][0] - mat[1][1]) * 2.0f;
+        q.w = (mat[0][1] - mat[1][0]) / s;
+        q.x = (mat[0][2] + mat[2][0]) / s;
+        q.y = (mat[1][2] + mat[2][1]) / s;
         q.z = 0.25f * s;
     }
     return q;
 }
 
-Quaternion Math::lookRotation(const Vector3& forward, const Vector3& up) {
+Quaternion Math::lookRotation(const Vector3& forward, const Vector3& up)
+{
     auto right = Math::normalize(Math::cross(forward, up));
     auto upward = Math::normalize(Math::cross(right, forward));
 
