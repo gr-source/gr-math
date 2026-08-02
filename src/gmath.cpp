@@ -38,7 +38,8 @@ f32 Math::dot(const Quaternion &rhs, const Quaternion &lhs) noexcept
 
 /* ========== distance ========== */
 template <>
-f32 Math::distance(const Vector3& lhs, const Vector3& rhs) {
+f32 Math::distance(const Vector3& lhs, const Vector3& rhs)
+{
     return magnitude(rhs - lhs);
 }
 
@@ -412,31 +413,28 @@ Quaternion Math::slerp(const Quaternion& lhs, const Quaternion& rhs, f32 t) {
 
 Vector3 Math::eulerAngles(const Quaternion& q)
 {
-    Quaternion lhs = Math::normalize(q);
-
     Vector3 angles;
 
     // X - Pitch
-    float sinX = 2.0f * (lhs.w * lhs.x + lhs.y * lhs.z);
-    float cosX = 1.0f - 2.0f * (lhs.x * lhs.x + lhs.y * lhs.y);
+    float sinX = 2.0f * (q.w * q.x + q.y * q.z);
+    float cosX = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
 
-    angles.x = Math::degree(std::atan2(sinX, cosX));
+    angles.x = std::atan2(sinX, cosX);
 
 
     // Y - Yaw
-    float sinY = 2.0f * (lhs.w * lhs.y - lhs.z * lhs.x);
+    float sinY = 2.0f * (q.w * q.y - q.z * q.x);
 
     sinY = std::clamp(sinY, -1.0f, 1.0f);
 
-    angles.y = Math::degree(std::asin(sinY));
+    angles.y = std::asin(sinY);
 
 
     // Z - Roll
-    float sinZ = 2.0f * (lhs.w * lhs.z + lhs.x * lhs.y);
-    float cosZ = 1.0f - 2.0f * (lhs.y * lhs.y + lhs.z * lhs.z);
+    float sinZ = 2.0f * (q.w * q.z + q.x * q.y);
+    float cosZ = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
 
-    angles.z = Math::degree(std::atan2(sinZ, cosZ));
-
+    angles.z = std::atan2(sinZ, cosZ);
 
     return angles;
 }

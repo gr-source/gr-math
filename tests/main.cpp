@@ -233,31 +233,30 @@ Matrix4x4 CreateTRS(const Vector3& t, const Quaternion& r, const Vector3& s)
 
 int main()
 {
-    Quaternion rotation = Math::euler({Math::rad(36.0f), 0.0f, Math::rad(-98.0f)});
+    Vector3 euler =
+            { 0.0f, 89.0f, 89.0f };
 
-    Matrix4x4 modelMatrix =
-        Math::CreateTRS({0.0f, 0.0f, 0.0f}, rotation, {1.0f, 1.0f, 1.0f});
+    std::cout << euler << std::endl;
 
-    std::cout << "===== Model =====\n";
-    PrintMatrix(modelMatrix);
+    euler.x = Math::rad(euler.x);
+    euler.y = Math::rad(euler.y);
+    euler.z = Math::rad(euler.z);
 
-    std::cout << "===== Test =====\n";
-    auto mat =
-        Math::Mat4ToQuat(modelMatrix);
+    std::cout << "Rad: " << euler << std::endl;
 
-    std::cout << "Orig: " << rotation << "\n";
-    std::cout << "Rot: " << mat << "\n";
+    Quaternion rotation =
+        Math::euler(
+                euler
+            );
 
-    std::cout << "===== Decomponse =====\n";
-    Vector3 t;
-    Quaternion r;
-    Vector3 s;
+    auto degress = Math::eulerAngles(rotation);
+    std::cout << degress << std::endl;
 
-    Math::decompose(modelMatrix, t, r, s);
+    degress.x = Math::degree(degress.x);
+    degress.y = Math::degree(degress.y);
+    degress.z = Math::degree(degress.z);
 
-    std::cout << "T:\t" << t << std::endl;
-    std::cout << "R:\t" << r << std::endl;
-    std::cout << "S:\t" << s << std::endl;
+    std::cout << degress << std::endl;
 
     return 0;
 }

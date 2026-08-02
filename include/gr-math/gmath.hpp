@@ -103,7 +103,7 @@ namespace Math
 
     Quaternion slerp(const Quaternion& lhs, const Quaternion& rhs, f32 t);
 
-    Vector3 eulerAngles(const Quaternion &lhs);
+    Vector3 eulerAngles(const Quaternion& q);
 
     template <typename T>
     T inverse(const T& v);

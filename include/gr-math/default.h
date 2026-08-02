@@ -1,7 +1,7 @@
 #ifndef DEFAULT_H
 #define DEFAULT_H
 
-#define MATH_USE_SIMD
+// #define MATH_USE_SIMD
 
 #if defined(MATH_USE_SIMD)
 #define ALIGN32 __attribute__((aligned(32)))
