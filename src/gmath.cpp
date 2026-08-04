@@ -1,72 +1,13 @@
 #include "gmath.hpp"
+
 #include <algorithm>
-
-/* ========== cross ========== */
-template <>
-Vector3 Math::cross(const Vector3& rhs, const Vector3& lhs) {
-    return {
-        (rhs.y * lhs.z) - (rhs.z * lhs.y),
-        (rhs.z * lhs.x) - (rhs.x * lhs.z),
-        (rhs.x * lhs.y) - (rhs.y * lhs.x)
-    };
-}
-
-/* ========== dot product ========== */
-template <>
-f32 Math::dot(const Vector2 &rhs, const Vector2 &lhs) noexcept
-{
-    return rhs.x * lhs.x + rhs.y * lhs.y;
-}
-
-template <>
-f32 Math::dot(const Vector3 &rhs, const Vector3 &lhs) noexcept
-{
-    return rhs.x * lhs.x + rhs.y * lhs.y + rhs.z * lhs.z;
-}
-
-template <>
-f32 Math::dot(const Vector4 &rhs, const Vector4 &lhs) noexcept
-{
-    return rhs.x * lhs.x + rhs.y * lhs.y + rhs.z * lhs.z + rhs.w * lhs.w;
-}
-
-template <>
-f32 Math::dot(const Quaternion &rhs, const Quaternion &lhs) noexcept
-{
-    return rhs.w * lhs.w + rhs.x * lhs.x + rhs.y * lhs.y + rhs.z * lhs.z;
-}
 
 /* ========== distance ========== */
 template <>
 f32 Math::distance(const Vector3& lhs, const Vector3& rhs)
 {
-    return magnitude(rhs - lhs);
+    return length(rhs - lhs);
 }
-
-/* ========== min ========== */
-/*
-Vector3 Math::min(const Vector3& rhs, const Vector3& lhs) noexcept
-{
-    return Math::magnitudeSqrt(rhs);
-    return {
-        rhs.x < lhs.x ? rhs.x : lhs.x,
-        rhs.y < lhs.y ? rhs.y : lhs.y,
-        rhs.z < lhs.z ? rhs.z : lhs.z
-    };
-}
-*/
-
-/* ========== max ========== */
-/*
-Vector3 Math::max(const Vector3& rhs, const Vector3& lhs) noexcept
-{
-    return {
-        rhs.x > lhs.x ? rhs.x : lhs.x,
-        rhs.y > lhs.y ? rhs.y : lhs.y,
-        rhs.z > lhs.z ? rhs.z : lhs.z
-    };
-}
-*/
 
 /* ========== abs ========== */
 template <>
@@ -301,6 +242,27 @@ Matrix4x4 Math::lookAt(
 }
 
 /*********** Quaternion ***********/
+Quaternion Math::lookRotation(const Vector3& forward, const Vector3& up)
+{
+    const Vector3 right = Math::normalize(Math::cross(forward, up));
+    const Vector3 upward = Math::normalize(Math::cross(right, forward));
+
+    Matrix4x4 result = type_traits<Matrix4x4>::identity;
+    result[0][0] = right.x;
+    result[0][1] = right.y;
+    result[0][2] = right.z;
+    
+    result[1][0] = upward.x;
+    result[1][1] = upward.y;
+    result[1][2] = upward.z;
+
+    result[2][0] = -forward.x;
+    result[2][1] = -forward.y;
+    result[2][2] = -forward.z;
+
+    return Mat4ToQuat(result);
+}
+
 Quaternion Math::Mat4ToQuat(
         const Matrix4x4 &mat)
 {
@@ -338,27 +300,6 @@ Quaternion Math::Mat4ToQuat(
         q.z = 0.25f * s;
     }
     return q;
-}
-
-Quaternion Math::lookRotation(const Vector3& forward, const Vector3& up)
-{
-    auto right = Math::normalize(Math::cross(forward, up));
-    auto upward = Math::normalize(Math::cross(right, forward));
-
-    Matrix4x4 result = type_traits<Matrix4x4>::identity;
-    result[0][0] = right.x;
-    result[1][0] = right.y;
-    result[2][0] = right.z;
-
-    result[0][1] = upward.x;
-    result[1][1] = upward.y;
-    result[2][1] = upward.z;
-
-    result[0][2] = -forward.x;
-    result[1][2] = -forward.y;
-    result[2][2] = -forward.z;
-
-    return Mat4ToQuat(result);
 }
 
 Quaternion Math::angleAxis(f32 angle, const Vector3& axis)
@@ -443,7 +384,7 @@ Vector3 Math::eulerAngles(const Quaternion& q)
 template <>
 Quaternion Math::inverse(const Quaternion& q)
 {
-    float lengthSq = Math::magnitudeSqrt(q);
+    float lengthSq = Math::lengthSq(q);
 
     if (lengthSq == 0.0f)
         return type_traits<Quaternion>::identity;
@@ -458,4 +399,152 @@ Quaternion Math::inverse(const Quaternion& q)
     };
 }
 
+// TODO: Da pra otimizar mas vou fazer um algoritimo pra isso, manualmente é chato
+// Eu peguei o code original aqui:: https://stackoverflow.com/questions/1148309/inverting-a-4x4-matrix
+// Não vale apena fazer do zero ksksk
+template <>
+Matrix4x4 Math::inverse(const Matrix4x4& m)
+{
+    Matrix4x4 inv =
+        type_traits<Matrix4x4>::identity;
+
+    inv[0][0] = m[1][1]  * m[2][2] * m[3][3] - 
+             m[1][1]  * m[2][3] * m[3][2] - 
+             m[2][1]  * m[1][2]  * m[3][3] + 
+             m[2][1]  * m[1][3]  * m[3][2] +
+             m[3][1] * m[1][2]  * m[2][3] - 
+             m[3][1] * m[1][3]  * m[2][2];
+
+    inv[1][0] = -m[1][0]  * m[2][2] * m[3][3] + 
+              m[1][0]  * m[2][3] * m[3][2] + 
+              m[2][0]  * m[1][2]  * m[3][3] - 
+              m[2][0]  * m[1][3]  * m[3][2] - 
+              m[3][0] * m[1][2]  * m[2][3] + 
+              m[3][0] * m[1][3]  * m[2][2];
+
+    inv[2][0] = m[1][0]  * m[2][1] * m[3][3] - 
+             m[1][0]  * m[2][3] * m[3][1] - 
+             m[2][0]  * m[1][1] * m[3][3] + 
+             m[2][0]  * m[1][3] * m[3][1] + 
+             m[3][0] * m[1][1] * m[2][3] - 
+             m[3][0] * m[1][3] * m[2][1];
+
+    inv[3][0] = -m[1][0]  * m[2][1] * m[3][2] + 
+               m[1][0]  * m[2][2] * m[3][1] +
+               m[2][0]  * m[1][1] * m[3][2] - 
+               m[2][0]  * m[1][2] * m[3][1] - 
+               m[3][0] * m[1][1] * m[2][2] + 
+               m[3][0] * m[1][2] * m[2][1];
+
+    inv[0][1] = -m[0][1]  * m[2][2] * m[3][3] + 
+              m[0][1]  * m[2][3] * m[3][2] + 
+              m[2][1]  * m[0][2] * m[3][3] - 
+              m[2][1]  * m[0][3] * m[3][2] - 
+              m[3][1] * m[0][2] * m[2][3] + 
+              m[3][1] * m[0][3] * m[2][2];
+
+    inv[1][1] = m[0][0]  * m[2][2] * m[3][3] - 
+             m[0][0]  * m[2][3] * m[3][2] - 
+             m[2][0]  * m[0][2] * m[3][3] + 
+             m[2][0]  * m[0][3] * m[3][2] + 
+             m[3][0] * m[0][2] * m[2][3] - 
+             m[3][0] * m[0][3] * m[2][2];
+
+    inv[2][1] = -m[0][0]  * m[2][1] * m[3][3] + 
+              m[0][0]  * m[2][3] * m[3][1] + 
+              m[2][0]  * m[0][1] * m[3][3] - 
+              m[2][0]  * m[0][3] * m[3][1] - 
+              m[3][0] * m[0][1] * m[2][3] + 
+              m[3][0] * m[0][3] * m[2][1];
+
+    inv[3][1] = m[0][0]  * m[2][1] * m[3][2] - 
+              m[0][0]  * m[2][2] * m[3][1] - 
+              m[2][0]  * m[0][1] * m[3][2] + 
+              m[2][0]  * m[0][2] * m[3][1] + 
+              m[3][0] * m[0][1] * m[2][2] - 
+              m[3][0] * m[0][2] * m[2][1];
+
+    inv[0][2] = m[0][1]  * m[1][2] * m[3][3] - 
+             m[0][1]  * m[1][3] * m[3][2] - 
+             m[1][1]  * m[0][2] * m[3][3] + 
+             m[1][1]  * m[0][3] * m[3][2] + 
+             m[3][1] * m[0][2] * m[1][3] - 
+             m[3][1] * m[0][3] * m[1][2];
+
+    inv[1][2] = -m[0][0]  * m[1][2] * m[3][3] + 
+              m[0][0]  * m[1][3] * m[3][2] + 
+              m[1][0]  * m[0][2] * m[3][3] - 
+              m[1][0]  * m[0][3] * m[3][2] - 
+              m[3][0] * m[0][2] * m[1][3] + 
+              m[3][0] * m[0][3] * m[1][2];
+
+    inv[2][2] = m[0][0]  * m[1][1] * m[3][3] - 
+              m[0][0]  * m[1][3] * m[3][1] - 
+              m[1][0]  * m[0][1] * m[3][3] + 
+              m[1][0]  * m[0][3] * m[3][1] + 
+              m[3][0] * m[0][1] * m[1][3] - 
+              m[3][0] * m[0][3] * m[1][1];
+
+    inv[3][2] = -m[0][0]  * m[1][1] * m[3][2] + 
+               m[0][0]  * m[1][2] * m[3][1] + 
+               m[1][0]  * m[0][1] * m[3][2] - 
+               m[1][0]  * m[0][2] * m[3][1] - 
+               m[3][0] * m[0][1] * m[1][2] + 
+               m[3][0] * m[0][2] * m[1][1];
+
+    inv[0][3] = -m[0][1] * m[1][2] * m[2][3] + 
+              m[0][1] * m[1][3] * m[2][2] + 
+              m[1][1] * m[0][2] * m[2][3] - 
+              m[1][1] * m[0][3] * m[2][2] - 
+              m[2][1] * m[0][2] * m[1][3] + 
+              m[2][1] * m[0][3] * m[1][2];
+
+    inv[1][3] = m[0][0] * m[1][2] * m[2][3] - 
+             m[0][0] * m[1][3] * m[2][2] - 
+             m[1][0] * m[0][2] * m[2][3] + 
+             m[1][0] * m[0][3] * m[2][2] + 
+             m[2][0] * m[0][2] * m[1][3] - 
+             m[2][0] * m[0][3] * m[1][2];
+
+    inv[2][3] = -m[0][0] * m[1][1] * m[2][3] + 
+               m[0][0] * m[1][3] * m[2][1] + 
+               m[1][0] * m[0][1] * m[2][3] - 
+               m[1][0] * m[0][3] * m[2][1] - 
+               m[2][0] * m[0][1] * m[1][3] + 
+               m[2][0] * m[0][3] * m[1][1];
+
+    inv[3][3] = m[0][0] * m[1][1] * m[2][2] - 
+              m[0][0] * m[1][2] * m[2][1] - 
+              m[1][0] * m[0][1] * m[2][2] + 
+              m[1][0] * m[0][2] * m[2][1] + 
+              m[2][0] * m[0][1] * m[1][2] - 
+              m[2][0] * m[0][2] * m[1][1];
+
+    float det = m[0][0] * inv[0][0] + m[0][1] * inv[1][0] + m[0][2] * inv[2][0] + m[0][3] * inv[3][0];
+
+    if (det == 0.0f)
+        return type_traits<Matrix4x4>::identity;
+
+    det = 1.0f / det;
+
+    for (int col = 0; col < 4; col++)
+        inv[col] *= det;
+
+    return inv;
+}
+
+// https://en.wikipedia.org/wiki/Transpose
+template <>
+Matrix4x4 Math::transpose(const Matrix4x4& m)
+{
+    Matrix4x4 result;
+    for (int col=0;col<4;col++)
+    {
+        for (int row=0;row<4;row++)
+        {
+            result[col][row] = m[row][col];
+        }
+    }
+    return result;
+}
 

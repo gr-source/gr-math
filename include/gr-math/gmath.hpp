@@ -33,16 +33,25 @@ namespace Math
     constexpr T degree(T rad) noexcept;
 
     template <typename T>
-    T cross(const T& rhs, const T& lhs);
+    vector3<T> cross(const vector3<T>& lhs, const vector3<T>& rhs) noexcept;
 
     template <typename T>
-    f32 dot(const T &rhs, const T& lhs) noexcept;
+    T dot(const vector2<T>& lhs, const vector2<T>& rhs) noexcept;
 
     template <typename T>
-    f32 magnitudeSqrt(const T &v) noexcept;
+    T dot(const vector3<T>& lhs, const vector3<T>& rhs) noexcept;
 
     template <typename T>
-    f32 magnitude(const T &v) noexcept;
+    T dot(const vector4<T>& lhs, const vector4<T>& rhs) noexcept;
+
+    template <typename T>
+    T dot(const quaternion<T>& lhs, const quaternion<T>& rhs) noexcept;
+
+    template <typename T>
+    f32 lengthSq(const T &v) noexcept;
+
+    template <typename T>
+    f32 length(const T &v) noexcept;
 
     template <typename T>
     T normalize(const T& v) noexcept;
@@ -60,7 +69,7 @@ namespace Math
     T mix(const T& rhs, const T& lhs, f32 f) noexcept;
 
     template <typename T>
-    T lerp(const T& rhs, const T& lhs, f32 t) noexcept;
+    const T& lerp(const T& rhs, const T& lhs, f32 t) noexcept;
 
     template <typename T>
     T abs(const T& rhs);
@@ -93,9 +102,10 @@ namespace Math
     Matrix4x4 lookAt(const Vector3& eye, const Vector3& center, const Vector3& upward);
 
     /*********** Quaternion ***********/
-    Quaternion Mat4ToQuat(const Matrix4x4& mat);
-
     Quaternion lookRotation(const Vector3& forward, const Vector3& up);
+
+    Quaternion Mat4ToQuat(
+            const Matrix4x4 &mat);
 
     Quaternion angleAxis(f32 angle, const Vector3& axis);
 
@@ -106,10 +116,13 @@ namespace Math
     Vector3 eulerAngles(const Quaternion& q);
 
     template <typename T>
-    T inverse(const T& v);
+    T inverse(const T& m);
 
     template <typename T>
-    inline constexpr void decompose(
+    T transpose(const T& m);
+
+    template <typename T>
+    inline void decompose(
         const mat4<T>& mat,
         vector3<T>& position,
         quaternion<T>& rotation,
@@ -134,23 +147,59 @@ inline constexpr T Math::degree(T rad) noexcept
     return rad * (180.0f / M_PI);
 }
 
+// Fonte: https://en.wikipedia.org/wiki/Cross_product
+template <typename T>
+inline vector3<T> Math::cross(const vector3<T>& lhs, const vector3<T>& rhs) noexcept
+{
+    return {
+        lhs.y * rhs.z - lhs.z * rhs.y,
+        lhs.z * rhs.x - lhs.x * rhs.z,
+        lhs.x * rhs.y - lhs.y * rhs.x
+    };
+}
+
+/* ========== dot product ========== */
+template <typename T>
+inline T Math::dot(const vector2<T>& lhs, const vector2<T>& rhs) noexcept
+{
+    return lhs.x * rhs.x + lhs.y * rhs.y;
+}
+
+template <typename T>
+inline T Math::dot(const vector3<T>& lhs, const vector3<T>& rhs) noexcept
+{
+    return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+}
+
+template <typename T>
+inline T Math::dot(const vector4<T>& lhs, const vector4<T>& rhs) noexcept
+{
+    return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z + lhs.w * rhs.w;
+}
+
+template <typename T>
+inline T Math::dot(const quaternion<T>& lhs, const quaternion<T>& rhs) noexcept
+{
+    return lhs.w * rhs.w + lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+}
+
 // mag
 template <typename V>
-inline f32 Math::magnitudeSqrt(const V& v) noexcept
+inline f32 Math::lengthSq(const V& v) noexcept
 {
     return dot(v, v);
 }
 
 template <typename V>
-inline f32 Math::magnitude(const V& v) noexcept
+inline f32 Math::length(const V& v) noexcept
 {
-    return std::sqrt(magnitudeSqrt(v));
+    return std::sqrt(lengthSq(v));
 }
 
 template <typename V>
 inline V Math::normalize(const V& v) noexcept
 {
-    f32 magSq = magnitudeSqrt(v);
+    f32 magSq = lengthSq(v);
     if (magSq > 1e-10f)
     {
         f32 invMag = 1.0f / std::sqrt(magSq);
@@ -178,55 +227,13 @@ inline T Math::mix(const T& rhs, const T& lhs, f32 f) noexcept
 }
 
 template <typename T>
-inline T Math::lerp(const T& rhs, const T& lhs, f32 t) noexcept
+inline const T& Math::lerp(const T& rhs, const T& lhs, f32 t) noexcept
 {
     return lhs + (rhs - lhs) * t;
 }
 
-
 template <typename T>
-inline constexpr void decompose(
-        const mat4<T>& mat,
-        vector3<T>& position,
-        quaternion<T>& rotation,
-        vector3<T>& scale) noexcept
-{
-    auto col0 = mat[0];
-    auto col1 = mat[1];
-    auto col2 = mat[2];
-    auto col3 = mat[3];
-
-    position =
-        { mat[3][0], mat[3][1], mat[3][2] };
-
-    scale =
-    {
-        magnitude(col0),
-        magnitude(col1),
-        magnitude(col2)
-    };
-
-    col0 /= scale.x;
-    col1 /= scale.y;
-    col2 /= scale.z;
-
-
-    Matrix4x4 m =
-    {
-        {
-            {col0.x,   col0.y,   col0.z,   0.0f},
-            {col1.x,   col1.y,   col1.z,   0.0f},
-            {col2.x,   col2.y,   col2.z,   0.0f},
-            {0.0f,     0.0f,     0.0f,     0.0f},
-        }
-    };
-
-    rotation = Math::normalize<Quaternion>(Math::Mat4ToQuat(m));
-}
-
-
-template <typename T>
-inline constexpr void Math::decompose(
+inline void Math::decompose(
     const mat4<T>& mat,
     vector3<T>& position,
     quaternion<T>& rotation,
@@ -238,14 +245,14 @@ inline constexpr void Math::decompose(
     position.z = mat[3][2];
 
     // Extract basis vectors
-    Vector4 xAxis = mat[0];
-    Vector4 yAxis = mat[1];
-    Vector4 zAxis = mat[2];
+    vector4<T> xAxis = mat[0];
+    vector4<T> yAxis = mat[1];
+    vector4<T> zAxis = mat[2];
 
     // Scale
-    scale.x = Math::magnitude(xAxis);
-    scale.y = Math::magnitude(yAxis);
-    scale.z = Math::magnitude(zAxis);
+    scale.x = Math::length(xAxis);
+    scale.y = Math::length(yAxis);
+    scale.z = Math::length(zAxis);
 
     // Avoid division by zero
     if (scale.x != T(0))

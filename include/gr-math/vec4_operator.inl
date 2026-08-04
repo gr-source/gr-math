@@ -105,9 +105,16 @@ inline constexpr vector4<T> operator *(const vector4<T> &lhs, const vector4<T> &
 }
 
 template <typename T>
-inline constexpr vector4<T> operator *(const vector4<T> &lhs, const T &rhs) noexcept
+inline constexpr vector4<T> operator *(
+        const vector4<T> &lhs,
+        const T &rhs) noexcept
 {
-    return {lhs.x * rhs, lhs.y * rhs, lhs.z * rhs, lhs.w * rhs};
+    return {
+        lhs.x * rhs,
+        lhs.y * rhs,
+        lhs.z * rhs,
+        lhs.w * rhs
+    };
 }
 
 template <typename T>
