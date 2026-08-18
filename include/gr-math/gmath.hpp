@@ -14,9 +14,6 @@
 #include "vector3.hpp"
 #include "vector4.hpp"
 
-#include "color.h"
-#include "rect.h"
-
 #include <stdlib.h>
 
 namespace Math
@@ -206,6 +203,13 @@ inline V Math::normalize(const V& v) noexcept
         return v * invMag;
     }
     return type_traits<V>::zero;
+}
+
+/* ========== distance ========== */
+template <typename T>
+inline f32 Math::distance(const T& lhs, const T& rhs)
+{
+    return length(rhs - lhs);
 }
 
 template <typename T>

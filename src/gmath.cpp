@@ -2,13 +2,6 @@
 
 #include <algorithm>
 
-/* ========== distance ========== */
-template <>
-f32 Math::distance(const Vector3& lhs, const Vector3& rhs)
-{
-    return length(rhs - lhs);
-}
-
 /* ========== abs ========== */
 template <>
 Vector3 Math::abs(const Vector3& rhs)
