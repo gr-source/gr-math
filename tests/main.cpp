@@ -97,10 +97,10 @@ void PrintMatrix(const mat4<T>& m)
 
 int main()
 {
-    Vector3 start = {39.0f, 89.0f, 10.0f};
-    Vector3 end = {98.0f, 9.0f, 185.0f};
+    Quaternion q = Math::lookRotation(type_traits<Vector3>::forward, type_traits<Vector3>::up);
 
-    std::cout << "Other: " << Math::cross(start, end) << std::endl;
+    std::cout << Math::normalize(q) << std::endl;
+
     return 0;
 }
 

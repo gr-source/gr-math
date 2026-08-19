@@ -205,6 +205,18 @@ inline V Math::normalize(const V& v) noexcept
     return type_traits<V>::zero;
 }
 
+template <>
+inline Quaternion Math::normalize(const Quaternion& q) noexcept
+{
+    f32 magSq = lengthSq(q);
+    if (magSq > 1e-10f)
+    {
+        f32 invMag = 1.0f / std::sqrt(magSq);
+        return q * invMag;
+    }
+    return type_traits<Quaternion>::identity;
+}
+
 /* ========== distance ========== */
 template <typename T>
 inline f32 Math::distance(const T& lhs, const T& rhs)
