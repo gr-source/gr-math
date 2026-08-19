@@ -119,7 +119,7 @@ namespace Math
     T transpose(const T& m);
 
     template <typename T>
-    inline void decompose(
+    void decompose(
         const mat4<T>& mat,
         vector3<T>& position,
         quaternion<T>& rotation,
