@@ -19,15 +19,5 @@ constexpr vector4<T> operator *(const mat4<T> &lhs, const vector4<T> &rhs) noexc
     return (lhs[0] * rhs.x) + (lhs[1] * rhs.y) + (lhs[2] * rhs.z) + (lhs[3] * rhs.w);
 }
 
-template <typename T>
-constexpr vector3<T> operator*(const mat4<T>& lhs, const vector3<T>& rhs) noexcept
-{
-    return vector3<T>{
-        lhs[0].x * rhs.x + lhs[1].x * rhs.y + lhs[2].x * rhs.z + lhs[3].x,
-        lhs[0].y * rhs.x + lhs[1].y * rhs.y + lhs[2].y * rhs.z + lhs[3].y,
-        lhs[0].z * rhs.x + lhs[1].z * rhs.y + lhs[2].z * rhs.z + lhs[3].z
-    };
-}
-
 
 

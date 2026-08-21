@@ -124,6 +124,9 @@ namespace Math
         vector3<T>& position,
         quaternion<T>& rotation,
         vector3<T>& scale) noexcept;
+
+    template <typename T>
+    vector3<T> transform_point(const mat4<T>& lhs, const vector3<T>& rhs) noexcept;
 };
 
 template <typename T>
@@ -332,6 +335,18 @@ inline void Math::decompose(
     }
 
     rotation = Math::normalize(rotation);
+}
+
+
+template <typename T>
+inline vector3<T> Math::transform_point(const mat4<T>& lhs, const vector3<T>& rhs) noexcept
+{
+    return
+    {
+        lhs[0].x * rhs.x + lhs[1].x * rhs.y + lhs[2].x * rhs.z + lhs[3].x,
+        lhs[0].y * rhs.x + lhs[1].y * rhs.y + lhs[2].y * rhs.z + lhs[3].y,
+        lhs[0].z * rhs.x + lhs[1].z * rhs.y + lhs[2].z * rhs.z + lhs[3].z
+    };
 }
 
 
