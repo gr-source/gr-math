@@ -26,11 +26,22 @@ struct AABB
         max.z = std::max(max.z, other.max.z);
     }
 
-    inline bool Contains(const Vector3& point) const
+    bool Contains(const Vector3& point) const
     {
         return (point.x >= min.x && point.x <= max.x) &&
                (point.y >= min.y && point.y <= max.y) &&
                (point.z >= min.z && point.z <= max.z);
+    }
+
+    bool Contains(const AABB& other) const
+    {
+        return
+            min.x <= other.min.x &&
+            min.y <= other.min.y &&
+            min.z <= other.min.z &&
+            max.x >= other.max.x &&
+            max.y >= other.max.y &&
+            max.z >= other.max.z;
     }
 
     bool Intersects(const AABB& other) const

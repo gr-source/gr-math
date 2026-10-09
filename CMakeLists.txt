@@ -69,4 +69,4 @@ endif()
 set(CPACK_PROJECT_NAME ${PROJECT_NAME})
 set(CPACK_PROJECT_VERSION ${PROJECT_VERSION})
 
-
+# mkdir build && cd build && cmake -DCMAKE_BUILD_TYPE=Release -DGR_ENGINE_CORE=/home/NoirVoid/Documentos/gr-engine-core .. && cd ..
